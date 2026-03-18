@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07090a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; connect-src 'self';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adega Serrão">
+<title>🍷 Adega do Serrão</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════════ -->
+<div id="toast-root"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN — HOME
+═══════════════════════════════════════════════════ -->
+<div class="screen show" id="s-home">
+  <div class="home-logo">
+    <div class="home-logo-ico">🍷</div>
+    <div class="home-logo-name">Adega do Serrão</div>
+    <div class="home-logo-sub">SISTEMA DE GESTÃO</div>
+  </div>
+
+  <div class="home-grid">
+    <div class="home-card" data-dest="caixa" style="--hc-glow:var(--gna)">
+      <div class="home-card-ico">🧾</div>
+      <div class="home-card-label">Caixa / PDV</div>
+      <div class="home-card-sub">Vendas e pagamentos</div>
+    </div>
+    <div class="home-card" data-dest="produtos" style="--hc-glow:var(--ga)">
+      <div class="home-card-ico">📦</div>
+      <div class="home-card-label">Produtos</div>
+      <div class="home-card-sub">Catálogo e categorias</div>
+      <div class="home-card-badge" id="home-badge-low" style="display:none">!</div>
+    </div>
+    <div class="home-card" data-dest="dashboard" style="--hc-glow:var(--ba)">
+      <div class="home-card-ico">📊</div>
+      <div class="home-card-label">Dashboard</div>
+      <div class="home-card-sub">Resultados e KPIs</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;animation:slideUp .5s .2s ease both">
+    <button class="btn btn-ghost" id="btn-home-gerenciar">👥 Gerenciar Usuários</button>
+    <button class="btn btn-ghost" id="btn-home-categorias">🏷 Categorias</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN — LOGIN
+═══════════════════════════════════════════════════ -->
+<div class="screen" id="s-login">
+  <div class="login-wrap">
+    <div class="login-title">🍷 Adega do Serrão</div>
+    <div class="login-sub">Selecione o usuário e entre com a senha</div>
+
+    <div class="login-users" id="login-users"><!-- JS --></div>
+
+    <div id="login-pwd-wrap">
+      <div class="login-pwd-lbl">Senha</div>
+      <input id="login-pwd" class="login-pwd-in" type="password"
+             placeholder="••••••" maxlength="64" autocomplete="current-password">
+      <div id="login-err" class="login-err"></div>
+      <button class="btn btn-gold btn-full btn-lg" id="login-btn" style="margin-top:14px;width:100%;justify-content:center">
+        Entrar →
+      </button>
+    </div>
+
+    <!-- Criar novo usuário inline -->
+    <div style="margin-top:14px;text-align:center">
+      <button class="btn btn-ghost btn-sm" id="btn-new-user">+ Novo usuário</button>
+    </div>
+
+    <div id="new-user-form" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--b1)">
+      <div class="field-row" style="margin-bottom:10px">
+        <div class="field">
+          <label class="field-label">Nome</label>
+          <input id="nu-name" class="field-input" maxlength="30" placeholder="Maria">
+        </div>
+        <div class="field">
+          <label class="field-label">Emoji</label>
+          <input id="nu-emoji" class="field-input" maxlength="4" placeholder="👩">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label class="field-label">Função</label>
+        <select id="nu-role" class="field-input">
+          <option value="caixa">Operador de Caixa</option>
+          <option value="estoque">Estoque</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="field-row" style="margin-bottom:12px">
+        <div class="field">
+          <label class="field-label">Senha (mín. 6)</label>
+          <input id="nu-pwd" class="field-input" type="password" maxlength="64" placeholder="••••••">
+        </div>
+        <div class="field">
+          <label class="field-label">Confirmar senha</label>
+          <input id="nu-pwd2" class="field-input" type="password" maxlength="64" placeholder="••••••">
+        </div>
+      </div>
+      <button class="btn btn-green btn-full" id="btn-create-user" style="justify-content:center">✅ Criar usuário</button>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn btn-ghost btn-sm" id="btn-back-home">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN — APP
+═══════════════════════════════════════════════════ -->
+<div class="screen" id="s-app">
+
+  <!-- Header -->
+  <header class="app-hdr">
+    <div class="app-hdr-logo">🍷 Serrão</div>
+
+    <nav class="app-nav">
+      <button class="nav-btn active" data-page="caixa">🧾 Caixa</button>
+      <button class="nav-btn"        data-page="produtos">📦 Produtos</button>
+      <button class="nav-btn"        data-page="categorias">🏷 Categorias</button>
+      <button class="nav-btn"        data-page="estoque">📊 Estoque</button>
+      <button class="nav-btn"        data-page="dashboard">📈 Dashboard</button>
+      <button class="nav-btn"        data-page="usuarios">👥 Usuários</button>
+    </nav>
+
+    <div class="hdr-end">
+      <div class="hdr-chip" id="pdv-clock-hdr">--:--</div>
+      <div class="hdr-chip err" id="hdr-caixa-chip">○ Fechado</div>
+      <div class="hdr-user" id="hdr-user-btn">
+        <span id="hdr-user-emoji">👤</span>
+        <span id="hdr-user-name">—</span>
+        <span style="color:var(--tx3)">▾</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <div class="app-body">
+
+    <!-- ══ CAIXA / PDV ══ -->
+    <div class="page show" id="pg-caixa">
+
+      <!-- Top bar -->
+      <div class="pdv-bar">
+        <div class="pdv-vnum" id="pdv-vnum">#0001</div>
+        <div class="pdv-status" id="pdv-state">○ CAIXA FECHADO</div>
+        <div style="flex:1"></div>
+        <button class="btn btn-green btn-sm" id="btn-open-caixa">Abrir Caixa</button>
+        <button class="btn btn-ghost btn-sm" id="btn-fechar-caixa">🔒 Fechar</button>
+        <button class="btn btn-ghost btn-sm" id="btn-sangria">📤 Sangria</button>
+        <button class="btn btn-ghost btn-sm" id="btn-suprimento">📥 Suprimento</button>
+      </div>
+
+      <!-- Left: items -->
+      <div class="pdv-left">
+        <div class="pdv-search-bar" style="position:relative">
+          <input id="pdv-bc" class="pdv-bc-in" placeholder="Código de barras ou nome do produto… (F2)"
+                 autocomplete="off" autofocus>
+          <input id="pdv-qty" class="pdv-bc-in pdv-bc-qty" type="number" value="1" min="1" max="999">
+          <div id="pdv-results" class="pdv-results" style="top:calc(100% + 4px)"></div>
+        </div>
+
+        <div class="pdv-items" id="pdv-items">
+          <div class="pdv-empty" id="pdv-empty">
+            <div class="pdv-empty-ico">🛒</div>
+            <span>Carrinho vazio — use F2 para focar a busca</span>
+          </div>
+        </div>
+
+        <div class="pdv-left-foot">
+          <button class="btn btn-red   btn-sm" id="btn-cancelar"  style="flex:1;justify-content:center">✕ Cancelar</button>
+          <button class="btn btn-ghost btn-sm" id="btn-nova-venda" style="flex:1;justify-content:center">➕ Nova venda</button>
+        </div>
+      </div>
+
+      <!-- Right: numpad + totais -->
+      <div class="pdv-right">
+        <div class="pdv-display">
+          <div class="pdv-disp-prod" id="pdv-disp-prod"></div>
+          <div class="pdv-total-lbl">TOTAL</div>
+          <div class="pdv-total-val" id="pdv-total">R$ 0,00</div>
+          <div class="pdv-troco-row">
+            <span>Recebido: <span id="pdv-recebido">—</span></span>
+            <span>Troco: <span class="pdv-troco-val" id="pdv-troco">—</span></span>
+          </div>
+          <div class="pdv-disc-row">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--tx3)">DESCONTO</span>
+            <button class="btn btn-ghost btn-sm" id="pdv-disc-toggle">%</button>
+            <input id="pdv-disc" class="pdv-disc-in" type="number" value="0" min="0" placeholder="0">
+          </div>
+        </div>
+
+        <div class="pdv-pay-grid" id="pdv-pay-grid">
+          <button class="pdv-pay-btn active" data-pay="dinheiro">💵 Dinheiro</button>
+          <button class="pdv-pay-btn"        data-pay="credito">💳 Crédito</button>
+          <button class="pdv-pay-btn"        data-pay="debito">💳 Débito</button>
+          <button class="pdv-pay-btn"        data-pay="pix">📱 PIX</button>
+        </div>
+
+        <div class="pdv-numpad" id="pdv-numpad">
+          <button class="pdv-key" data-key="7">7</button>
+          <button class="pdv-key" data-key="8">8</button>
+          <button class="pdv-key" data-key="9">9</button>
+          <button class="pdv-key" data-key="4">4</button>
+          <button class="pdv-key" data-key="5">5</button>
+          <button class="pdv-key" data-key="6">6</button>
+          <button class="pdv-key" data-key="1">1</button>
+          <button class="pdv-key" data-key="2">2</button>
+          <button class="pdv-key" data-key="3">3</button>
+          <button class="pdv-key k-del" data-key="del">⌫</button>
+          <button class="pdv-key" data-key="0">0</button>
+          <button class="pdv-key k-ok"  data-key="ok">✓ FINALIZAR</button>
+        </div>
+      </div>
+
+      <!-- Bottom action bar (full width) -->
+      <div class="pdv-actions">
+        <button class="btn btn-gold btn-lg" id="btn-finalizar" style="flex:1;justify-content:center">
+          ✓ &nbsp;FINALIZAR VENDA
+        </button>
+      </div>
+    </div><!-- /pg-caixa -->
+
+    <!-- ══ PRODUTOS ══ -->
+    <div class="page" id="pg-produtos">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">📦 Produtos</div>
+          <div class="pg-sub" id="prod-count">— produtos</div>
+        </div>
+        <div class="pg-acts">
+          <div class="search-wrap">
+            <span class="search-ico">🔍</span>
+            <input id="prod-search" class="search-in" placeholder="Buscar produto…" style="width:200px">
+          </div>
+          <button class="btn btn-gold" id="btn-new-product">＋ Novo produto</button>
+        </div>
+      </div>
+
+      <!-- Filtro por categoria -->
+      <div class="pg-toolbar">
+        <div class="pills" id="cat-pills"></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th style="min-width:120px">Estoque</th>
+              <th>Preço</th>
+              <th>Custo</th>
+              <th>Margem</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="prod-tb"></tbody>
+        </table>
+        <div class="tbl-empty" id="prod-empty">
+          <div class="tbl-empty-ico">📦</div>
+          Nenhum produto encontrado
+        </div>
+      </div>
+    </div><!-- /pg-produtos -->
+
+    <!-- ══ CATEGORIAS ══ -->
+    <div class="page" id="pg-categorias">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">🏷 Categorias</div>
+          <div class="pg-sub">Organize seus produtos por tipo</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn btn-gold" id="btn-new-category">＋ Nova categoria</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Produtos</th>
+              <th>Cor/Ícone</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="cat-tb"></tbody>
+        </table>
+        <div class="tbl-empty" id="cat-empty">
+          <div class="tbl-empty-ico">🏷</div>
+          Nenhuma categoria cadastrada
+        </div>
+      </div>
+    </div><!-- /pg-categorias -->
+
+    <!-- ══ ESTOQUE ══ -->
+    <div class="page" id="pg-estoque">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">📊 Controle de Estoque</div>
+          <div class="pg-sub">Visão geral e produtos críticos</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn btn-green" id="btn-estoque-entrada">📦 Entrada</button>
+          <button class="btn btn-ghost" id="btn-estoque-ajuste">🔧 Ajuste</button>
+        </div>
+      </div>
+
+      <!-- Resumo métricas -->
+      <div class="mc-grid mc-grid-4" style="margin-bottom:18px" id="estoque-metrics"></div>
+
+      <!-- Filtro status -->
+      <div class="pg-toolbar">
+        <div class="pills" id="stock-pills">
+          <div class="pill active" data-sf="">Todos</div>
+          <div class="pill" data-sf="critico">🔴 Críticos</div>
+          <div class="pill" data-sf="baixo">🟡 Baixo</div>
+          <div class="pill" data-sf="ok">🟢 OK</div>
+        </div>
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input id="stock-search" class="search-in" placeholder="Buscar…" style="width:180px">
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Atual</th>
+              <th>Mínimo</th>
+              <th style="min-width:140px">Situação</th>
+              <th>Ação Rápida</th>
+            </tr>
+          </thead>
+          <tbody id="stock-tb"></tbody>
+        </table>
+        <div class="tbl-empty" id="stock-empty">
+          <div class="tbl-empty-ico">📊</div>
+          Nenhum produto
+        </div>
+      </div>
+    </div><!-- /pg-estoque -->
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page" id="pg-dashboard">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title" id="dash-main-title">📈 Dashboard</div>
+          <div class="pg-sub" id="dash-main-sub">Dados em tempo real</div>
+        </div>
+      </div>
+
+      <!-- Period bar -->
+      <div class="dash-period-bar" id="dash-period-bar">
+        <button class="per-btn active" data-period="diario">Hoje</button>
+        <button class="per-btn"        data-period="semanal">Esta semana</button>
+        <button class="per-btn"        data-period="mensal">Este mês</button>
+        <span class="dash-title" id="dash-main-title2"></span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="mc-grid mc-grid-4" style="margin-bottom:18px">
+        <div class="mc" style="--mc-ac:var(--gold2)">
+          <div class="mc-ico">💰</div>
+          <div class="mc-label">Faturamento</div>
+          <div class="mc-val" id="kpi-total">R$ 0,00</div>
+          <div class="mc-delta neu" id="kpi-total-delta">Período selecionado</div>
+        </div>
+        <div class="mc" style="--mc-ac:var(--green2)">
+          <div class="mc-ico">🧾</div>
+          <div class="mc-label">Transações</div>
+          <div class="mc-val" id="kpi-vendas">0</div>
+          <div class="mc-delta neu">Vendas concluídas</div>
+        </div>
+        <div class="mc" style="--mc-ac:var(--blue)">
+          <div class="mc-ico">📈</div>
+          <div class="mc-label">Ticket Médio</div>
+          <div class="mc-val" id="kpi-ticket">R$ 0,00</div>
+          <div class="mc-delta neu">Por transação</div>
+        </div>
+        <div class="mc" style="--mc-ac:var(--red2)">
+          <div class="mc-ico">⚠️</div>
+          <div class="mc-label">Est. Crítico</div>
+          <div class="mc-val" id="kpi-criticos">0</div>
+          <div class="mc-delta neu" id="kpi-criticos-delta">Itens</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-col">
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-title">📊 Vendas por período</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap" id="dash-chart"></div>
+              <div class="chart-lbls" id="dash-chart-lbls"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span class="card-title">⚠️ Estoque crítico</span></div>
+            <div class="card-body" id="dash-alerts"></div>
+          </div>
+        </div>
+
+        <div class="dash-col">
+          <div class="card">
+            <div class="card-hd"><span class="card-title">💸 Fluxo de caixa</span>
+              <span class="hdr-chip" id="dash-saldo-chip">Saldo: —</span>
+            </div>
+            <div class="card-body" id="dash-fluxo"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-row" style="margin-top:16px">
+        <div class="card" style="flex:1">
+          <div class="card-hd"><span class="card-title">📊 Exportar relatórios</span></div>
+          <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;padding:12px">
+            <button class="btn btn-secondary" id="btn-csv-vendas">📥 Vendas (.csv)</button>
+            <button class="btn btn-secondary" id="btn-csv-estoque">📦 Estoque (.csv)</button>
+            <button class="btn btn-secondary" id="btn-csv-movimentacoes">💸 Movimentações (.csv)</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /pg-dashboard -->
+
+    <!-- ══ USUÁRIOS ══ -->
+    <div class="page" id="pg-usuarios">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">👥 Usuários</div>
+          <div class="pg-sub">Gestão de acesso ao sistema</div>
+        </div>
+        <div class="pg-acts">
+          <button class="btn btn-gold" id="btn-new-user-app">＋ Novo usuário</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Usuário</th><th>Função</th><th>Último acesso</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="users-tb"></tbody>
+        </table>
+      </div>
+    </div><!-- /pg-usuarios -->
+
+  </div><!-- /app-body -->
+</div><!-- /s-app -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     OVERLAYS / MODAIS
+═══════════════════════════════════════════════════ -->
+
+<!-- ── Confirm dialog ── -->
+<div class="overlay" id="ov-confirm">
+  <div class="modal" style="max-width:380px">
+    <div class="confirm-body">
+      <div class="confirm-icon">❓</div>
+      <div class="confirm-msg" id="confirm-title">Confirmar ação?</div>
+      <div class="confirm-sub" id="confirm-msg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="confirm-cancel">Cancelar</button>
+      <button class="btn btn-red btn-lg" id="confirm-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Produto: criar/editar ── -->
+<div class="overlay" id="ov-product">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="prod-modal-title">Novo Produto</div>
+      <button class="modal-cls" id="btn-close-prod-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">Nome do produto *</label>
+        <input id="prod-name" class="field-input" maxlength="100" placeholder="Ex: Heineken Long Neck 330ml">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Código de barras *</label>
+          <input id="prod-cod" class="field-input" maxlength="30" placeholder="7891991010017">
+        </div>
+        <div class="field">
+          <label class="field-label">Categoria *</label>
+          <select id="prod-cat" class="field-input"></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Preço de venda (R$) *</label>
+          <input id="prod-price" class="field-input" type="number" step="0.01" min="0" placeholder="8,90">
+        </div>
+        <div class="field">
+          <label class="field-label">Custo (R$)</label>
+          <input id="prod-cost" class="field-input" type="number" step="0.01" min="0" placeholder="4,50">
+        </div>
+      </div>
+      <div class="margin-preview" id="margin-preview">Margem: —</div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Estoque atual</label>
+          <input id="prod-stock" class="field-input" type="number" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Estoque mínimo</label>
+          <input id="prod-minstock" class="field-input" type="number" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="field" style="flex-direction:row;align-items:center;gap:10px">
+        <input id="prod-active" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--green)">
+        <label class="field-label" for="prod-active" style="cursor:pointer">Produto ativo (aparece na venda)</label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btn-cancel-prod-modal">Cancelar</button>
+      <button class="btn btn-gold btn-lg" id="btn-save-product">💾 Salvar produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Categoria: criar/editar ── -->
+<div class="overlay" id="ov-category">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-hd">
+      <div class="modal-title" id="cat-modal-title">Nova Categoria</div>
+      <button class="modal-cls" id="btn-close-cat-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">Nome da categoria *</label>
+        <input id="cat-name" class="field-input" maxlength="40" placeholder="Ex: Energético">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Ícone (emoji)</label>
+          <input id="cat-icon" class="field-input" maxlength="4" placeholder="⚡">
+        </div>
+        <div class="field">
+          <label class="field-label">Cor de destaque</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="cat-color" class="field-input" type="color" value="#888888"
+                   style="width:48px;height:38px;padding:2px 4px;cursor:pointer">
+            <div id="cat-color-preview" style="width:32px;height:32px;border-radius:var(--r-sm);background:#888;flex-shrink:0;border:1px solid var(--b2)"></div>
+            <span class="field-hint">Cor usada nos badges</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categorias sugeridas -->
+      <div class="field">
+        <label class="field-label">Sugestões rápidas</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" id="cat-suggestions">
+          <span class="pill" data-sug="Cerveja" data-ico="🍺" data-col="#c8923a">🍺 Cerveja</span>
+          <span class="pill" data-sug="Destilado" data-ico="🥃" data-col="#e8962a">🥃 Destilado</span>
+          <span class="pill" data-sug="Vinho" data-ico="🍷" data-col="#9b6fe8">🍷 Vinho</span>
+          <span class="pill" data-sug="Refrigerante" data-ico="🥤" data-col="#4191e8">🥤 Refrigerante</span>
+          <span class="pill" data-sug="Energético" data-ico="⚡" data-col="#7ec832">⚡ Energético</span>
+          <span class="pill" data-sug="Água" data-ico="💧" data-col="#26ccc4">💧 Água</span>
+          <span class="pill" data-sug="Gelo" data-ico="🧊" data-col="#4191e8">🧊 Gelo</span>
+          <span class="pill" data-sug="Copo Plástico" data-ico="🥛" data-col="#7a8a7c">🥛 Copo Plástico</span>
+          <span class="pill" data-sug="Canudo" data-ico="🥤" data-col="#e8609a">🥤 Canudo</span>
+          <span class="pill" data-sug="Bebida Alcoólica" data-ico="🍹" data-col="#d95252">🍹 Beb. Alcoólica</span>
+          <span class="pill" data-sug="Salgado" data-ico="🍟" data-col="#e8962a">🍟 Salgado</span>
+          <span class="pill" data-sug="Outros" data-ico="📦" data-col="#7a8a7c">📦 Outros</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btn-cancel-cat-modal">Cancelar</button>
+      <button class="btn btn-gold btn-lg" id="btn-save-category">💾 Salvar categoria</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Ajuste / Entrada de estoque ── -->
+<div class="overlay" id="ov-stock">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-hd">
+      <div class="modal-title">📦 Movimentar Estoque</div>
+      <button class="modal-cls" id="btn-close-stock-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--p3);border-radius:var(--r-sm);padding:12px 14px;border:1px solid var(--b1)">
+        <div style="font-size:13px;font-weight:600" id="stock-prod-name">—</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);margin-top:3px">
+          Atual: <strong id="stock-current">0</strong> un. &nbsp;·&nbsp; Mínimo: <strong id="stock-minstock">0</strong> un.
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Operação</label>
+        <select id="stock-op" class="field-input">
+          <option value="add">➕ Entrada (adicionar)</option>
+          <option value="sub">➖ Saída (remover)</option>
+          <option value="set">📌 Definir quantidade exata</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Quantidade</label>
+        <div class="qty-stepper">
+          <div class="qty-btn" id="stock-qty-minus">−</div>
+          <div class="qty-val"><input id="stock-qty" type="number" min="1" value="1"
+            style="width:100%;background:none;border:none;text-align:center;font-family:var(--mono);font-size:14px;color:var(--tx);outline:none"></div>
+          <div class="qty-btn" id="stock-qty-plus">+</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Motivo / Observação</label>
+        <input id="stock-reason" class="field-input" maxlength="100"
+               placeholder="Ex: recebimento NF #1234, inventário, quebra…">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btn-cancel-stock-modal">Cancelar</button>
+      <button class="btn btn-green btn-lg" id="btn-save-stock">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Abertura de caixa ── -->
+<div class="overlay" id="ov-abrir-caixa">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd">
+      <div class="modal-title">🟢 Abrir Caixa</div>
+      <button class="modal-cls" id="btn-cancel-abrir">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">Fundo de troco (R$)</label>
+        <input id="aber-fundo" class="field-input" type="number" step="0.01" min="0" placeholder="200,00"
+               style="font-size:22px;text-align:center">
+      </div>
+      <div class="field-hint" style="text-align:center">
+        Digite o valor em cédulas que está no caixa para iniciar
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost"        id="btn-cancel-abrir2">Cancelar</button>
+      <button class="btn btn-green btn-lg" id="btn-confirmar-abrir">✅ Abrir caixa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Fechamento de caixa ── -->
+<div class="overlay" id="ov-fechar-caixa">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hd">
+      <div class="modal-title">🔒 Fechar Caixa</div>
+      <button class="modal-cls" id="btn-cancel-fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--tx2)">Vendas realizadas</span>
+          <span class="badge badge-green" id="fec-vendas">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--tx2)">Total de vendas</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--gold3);font-weight:700" id="fec-total-dia">R$ 0,00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--tx2)">Saldo sistema</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--green2);font-weight:700" id="fec-saldo-sistema">R$ 0,00</span>
+        </div>
+      </div>
+      <div class="field" style="margin-top:4px">
+        <label class="field-label">Contagem física do caixa (R$)</label>
+        <input id="fec-contagem" class="field-input" type="number" step="0.01" placeholder="0,00"
+               style="font-size:20px;text-align:center">
+      </div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--tx3)">
+        <span>Diferença (físico − sistema):</span>
+        <strong id="fec-diff">—</strong>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost"       id="btn-cancel-fechar2">Cancelar</button>
+      <button class="btn btn-red btn-lg"  id="btn-confirmar-fechar">🔒 Confirmar fechamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Sangria ── -->
+<div class="overlay" id="ov-sangria">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd">
+      <div class="modal-title">📤 Sangria</div>
+      <button class="modal-cls" id="btn-cancel-sangria">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">Valor (R$)</label>
+        <input id="sang-val" class="field-input" type="number" step="0.01" min="0.01"
+               placeholder="0,00" style="font-size:20px;text-align:center">
+      </div>
+      <div class="field">
+        <label class="field-label">Descrição</label>
+        <input id="sang-desc" class="field-input" placeholder="Ex: pagamento fornecedor">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost"       id="btn-cancel-sangria2">Cancelar</button>
+      <button class="btn btn-red btn-lg"  id="btn-save-sangria">📤 Confirmar sangria</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Suprimento ── -->
+<div class="overlay" id="ov-suprimento">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd">
+      <div class="modal-title">📥 Suprimento</div>
+      <button class="modal-cls" id="btn-cancel-suprimento">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">Valor (R$)</label>
+        <input id="sup-val" class="field-input" type="number" step="0.01" min="0.01"
+               placeholder="0,00" style="font-size:20px;text-align:center">
+      </div>
+      <div class="field">
+        <label class="field-label">Descrição</label>
+        <input id="sup-desc" class="field-input" placeholder="Ex: reforço de troco">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost"          id="btn-cancel-suprimento2">Cancelar</button>
+      <button class="btn btn-green btn-lg"   id="btn-save-suprimento">📥 Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Cupom fiscal / Recibo ── -->
+<div class="overlay" id="ov-receipt">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd">
+      <div class="modal-title">🧾 Cupom de Venda</div>
+      <button class="modal-cls" id="btn-close-receipt">✕</button>
+    </div>
+    <div class="modal-body" id="receipt-body" style="font-size:12px"><!-- JS --></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-lg" id="btn-close-receipt2">✕ Fechar</button>
+      <button class="btn btn-gold btn-lg"  id="btn-nova-venda-receipt">➕ Nova venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Usuário: criar/editar ── -->
+<div class="overlay" id="ov-user">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hd">
+      <div class="modal-title" id="user-modal-title">Novo Usuário</div>
+      <button class="modal-cls" id="btn-close-user-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Nome *</label>
+          <input id="user-name" class="field-input" maxlength="30" placeholder="Maria">
+        </div>
+        <div class="field">
+          <label class="field-label">Emoji</label>
+          <input id="user-emoji" class="field-input" maxlength="4" placeholder="👩">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Função</label>
+        <select id="user-role" class="field-input">
+          <option value="caixa">Operador de Caixa</option>
+          <option value="estoque">Estoque</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Nova senha (mín. 6)</label>
+          <input id="user-pwd"  class="field-input" type="password" maxlength="64" placeholder="Deixe vazio para manter">
+        </div>
+        <div class="field">
+          <label class="field-label">Confirmar senha</label>
+          <input id="user-pwd2" class="field-input" type="password" maxlength="64" placeholder="Repita a senha">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost"       id="btn-cancel-user-modal">Cancelar</button>
+      <button class="btn btn-gold btn-lg" id="btn-save-user">💾 Salvar usuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- Logout dropdown -->
+<div class="overlay" id="ov-logout" style="align-items:flex-start;justify-content:flex-end;padding:54px 14px 0">
+  <div style="background:var(--p2);border:1px solid var(--b2);border-radius:var(--r);padding:8px;min-width:180px;box-shadow:var(--sh);animation:slideUp var(--tf)">
+    <div id="logout-info" style="padding:8px 12px;font-family:var(--mono);font-size:10px;color:var(--tx3);border-bottom:1px solid var(--b1);margin-bottom:6px"></div>
+    <button class="btn btn-ghost btn-full" style="justify-content:flex-start;margin-bottom:3px" id="btn-go-home">🏠 Tela inicial</button>
+    <button class="btn btn-red   btn-full" style="justify-content:flex-start" id="btn-logout">🚪 Sair (logout)</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     APP ENTRY POINT
+═══════════════════════════════════════════════════ -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

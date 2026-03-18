@@ -1,0 +1,12 @@
+wwwroot\js\utils.js
+wwwroot\js\users.js
+wwwroot\js\products.js
+wwwroot\js\pdv.js
+wwwroot\js\db.js
+wwwroot\js\dashboard.js
+wwwroot\js\auth.js
+wwwroot\js\app.js
+wwwroot\index.html
+wwwroot\css\tokens.css
+wwwroot\css\layout.css
+wwwroot\css\components.css
